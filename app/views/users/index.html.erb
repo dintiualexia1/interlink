@@ -1,0 +1,18 @@
+<div class="content-wrapper buffer-both text-center">
+  <div class="buffer-both">
+    <h1 class="title-medium"><i class="fa fa-users"></i> Comunitatea noastră</h1>
+  </div>
+
+  <% @users.each do |user| %>
+    <div class="users-list-item">
+      <div class="user-image-div user-image-div-small">
+        <% if current_user %>
+          <%= link_to display_avatar(user), user_path(user) %>
+        <% else %>
+          <%= display_avatar(user) %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+</div>

@@ -1,0 +1,95 @@
+<div class="feed-page">
+
+  <div class="feed-filter-bar">
+    <div class="feed-filter-bar-inner">
+      <form class="post-search-form" id="postSearchForm" action="<%= feed_path %>" method="get" role="search">
+        <% @active_tag_ids.each do |tid| %>
+          <input type="hidden" name="tag_ids[]" value="<%= tid %>">
+        <% end %>
+        <div class="post-search-wrap">
+          <i class="fa fa-search post-search-icon"></i>
+          <input type="text" name="q" id="postSearchInput" class="post-search-input"
+                 placeholder="Caută în postări…"
+                 value="<%= @query %>" autocomplete="off">
+          <% if @query.present? %>
+            <button type="button" class="post-search-clear" id="postSearchClear" title="Șterge căutarea">
+              <i class="fa fa-times"></i>
+            </button>
+          <% end %>
+        </div>
+      </form>
+
+      <div class="tag-search-wrap" id="feedTagSearch">
+        <div class="tag-search-input-wrap">
+          <i class="fa fa-tag tag-search-icon"></i>
+          <input type="text" id="tagSearchInput" class="tag-search-input" placeholder="Filtrează etichetă…" autocomplete="off">
+        </div>
+        <ul class="tag-suggestions" id="tagSuggestions"></ul>
+      </div>
+
+      <div class="feed-active-tags" id="feedActiveTags">
+        <% @active_tag_ids.each do |tid| %>
+          <% tag = @all_tags.find { |t| t.id == tid } %>
+          <% next unless tag %>
+          <span class="feed-active-tag" data-id="<%= tag.id %>">
+            <span class="feed-active-tag-name">#<%= tag.name %></span>
+            <button class="feed-active-tag-remove">&times;</button>
+          </span>
+        <% end %>
+      </div>
+
+      <% if @active_tag_ids.any? || @query.present? %>
+        <a href="<%= feed_path %>" class="feed-clear-filter-btn"><i class="fa fa-times-circle"></i> Resetează</a>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="feed-page-content">
+    <div class="feed-page-header">
+      <h2 class="feed-title">
+        <% if current_user %>
+          <i class="fa fa-star"></i> Fluxul tău
+        <% else %>
+          <i class="fa fa-globe"></i> Descoperă
+        <% end %>
+      </h2>
+      <% if current_user %>
+        <%= link_to new_post_path, class: 'btn btn-primary' do %>
+          <i class="fa fa-pencil"></i> Postare nouă
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if @posts.total_count == 0 %>
+      <div class="feed-empty">
+        <i class="fa fa-users"></i>
+        <% if current_user && current_user.following.none? %>
+          <p>Nu urmărești pe nimeni încă.</p>
+          <%= link_to discover_path, class: 'btn btn-primary' do %>
+            <i class="fa fa-compass"></i> Descoperă utilizatori
+          <% end %>
+        <% else %>
+          <p>Nicio postare încă.</p>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="feed-posts-grid" id="feedPosts">
+        <% @posts.each do |post| %>
+          <%= render 'posts/post_card', post: post %>
+        <% end %>
+      </div>
+      <%= paginate @posts %>
+    <% end %>
+  </div>
+
+</div>
+
+<div class="side-panel" id="sidePanel">
+  <button class="side-panel-close" id="sidePanelClose" title="Închide">
+    <i class="fa fa-times"></i>
+  </button>
+  <div class="side-panel-content" id="sidePanelContent">
+    <div class="side-panel-loading"><i class="fa fa-spinner fa-spin"></i></div>
+  </div>
+</div>
+<div class="side-panel-overlay" id="sidePanelOverlay"></div>
